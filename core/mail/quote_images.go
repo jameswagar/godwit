@@ -11,7 +11,11 @@ import (
 // supported stylesheet cascade. Visibility survives inlining only long enough
 // to make that decision, then the ordinary compose sanitizer removes it.
 func ProjectQuoteImages(src string, cids map[string]bool) string {
-	return SanitizeDraft(WithoutHiddenQuoteImages(inlineStyles(src, true)), cids)
+	inlined, ok := inlineStyles(src, true)
+	if !ok {
+		return "" // Visibility was not resolved; never copy unverified images.
+	}
+	return SanitizeDraft(WithoutHiddenQuoteImages(inlined), cids)
 }
 
 // quoteVisibilityValue recognizes the supported display/visibility grammar.
